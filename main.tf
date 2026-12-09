@@ -10,5 +10,15 @@ resource "azurerm_container_app_environment_custom_domain" "container_app_enviro
   certificate_password         = each.value.certificate_password != null ? each.value.certificate_password : try(data.azurerm_key_vault_secret.certificate_password[each.key].value, null)
   container_app_environment_id = each.value.container_app_environment_id
   dns_suffix                   = each.value.dns_suffix
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
